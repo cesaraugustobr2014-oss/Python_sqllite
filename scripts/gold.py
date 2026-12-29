@@ -72,14 +72,14 @@ def gerar_ranking_produtos(conn):
     conn.execute("""
         INSERT INTO gold_ranking_produtos
         SELECT
-            ROW_NUMBER() OVER (ORDER BY SUM(quantidade) DESC) AS posicao,
+            ROW_NUMBER() OVER (ORDER BY SUM(valor_total) DESC, produto) AS posicao,
             produto,
             SUM(quantidade) AS total_vendido,
             ROUND(SUM(valor_total), 2) AS receita_total,
             COUNT(*) AS qtd_pedidos
         FROM silver_vendas
         GROUP BY produto
-        ORDER BY receita_total DESC
+        ORDER BY posicao
     """)
 
     print("  [Gold] gold_ranking_produtos: gerada")
@@ -117,7 +117,7 @@ def exibir_resultados(conn):
     print("\n" + "-" * 60)
     print("RESULTADOS - Ranking de Produtos")
     print("-" * 60)
-    rows = conn.execute("SELECT * FROM gold_ranking_produtos").fetchall()
+    rows = conn.execute("SELECT * FROM gold_ranking_produtos ORDER BY posicao").fetchall()
     print(f"  {'#':<3} {'Produto':<22} {'Qtd Vendida':<12} {'Receita':<14} {'Pedidos':<8}")
     for r in rows:
         print(f"  {r[0]:<3} {r[1]:<22} {r[2]:<12} R$ {r[3]:<12.2f} {r[4]:<8}")

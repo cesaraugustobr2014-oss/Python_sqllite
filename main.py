@@ -17,6 +17,7 @@ def main():
     print()
 
     db_path = os.path.join(os.path.dirname(__file__), "database", "pipeline.db")
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
     if os.path.exists(db_path):
         os.remove(db_path)
 

@@ -1,12 +1,27 @@
-# Pipeline de Dados - Arquitetura Medalhao
+# Pipeline de vendas com Python e SQLite
 
-Pipeline de engenharia de dados construido com **Python** e **SQLite**, seguindo a arquitetura medalhao (Bronze, Silver, Gold).
+Pipeline de engenharia de dados construído com **Python** e **SQLite**, seguindo a arquitetura medalhão (Bronze, Silver, Gold).
+
+## Conferência da receita
+
+[![A mesma receita nas três tabelas Gold. O ranking agora segue o faturamento.](docs/demonstracao.png)](scripts/gold.py)
+
+O lote de exemplo tem 28 linhas. A camada Silver separa três duplicatas e quatro registros inválidos. As 21 vendas válidas somam **R$ 34.944,50**. A consulta abaixo deve devolver o mesmo total nas quatro linhas.
+
+```sql
+select 'Silver' as origem, round(sum(valor_total), 2) as receita from silver_vendas
+union all select 'Cliente', round(sum(total_gasto), 2) from gold_vendas_por_cliente
+union all select 'Produto', round(sum(receita_total), 2) from gold_ranking_produtos
+union all select 'Estado e mês', round(sum(receita_total), 2) from gold_vendas_por_estado;
+```
+
+O [teste de integração](tests/test_pipeline.py) verifica a primeira carga, repete o processo e confere a ordem dos oito produtos por receita.
 
 ## Sobre o Projeto
 
 Este projeto simula um pipeline ETL completo para processamento de dados de vendas e clientes de uma loja de informatica. Os dados passam por tres camadas de qualidade ate chegar em formato pronto para analise de negocio.
 
-## Arquitetura Medalhao
+## Arquitetura Medalhão
 
 ```
 data/raw/          -> Arquivos CSV brutos (vendas.csv, clientes.csv)
@@ -23,7 +38,7 @@ data/raw/          -> Arquivos CSV brutos (vendas.csv, clientes.csv)
 
 ## Fontes de Dados
 
-- **vendas.csv** - 25 registros de vendas (com dados intencionalmente sujos: duplicados, nulos, datas invalidas)
+- **vendas.csv** - 28 registros de vendas (com dados intencionalmente sujos: duplicados, nulos, datas invalidas)
 - **clientes.csv** - 14 registros de clientes (com duplicados e campos faltantes)
 
 ## Camadas
@@ -50,7 +65,7 @@ data/raw/          -> Arquivos CSV brutos (vendas.csv, clientes.csv)
 python main.py
 ```
 
-O pipeline executa as tres camadas em sequencia e exibe os resultados no terminal.
+O pipeline cria a pasta `database/` na primeira execução e recria o banco de demonstração a cada rodada. Use `python -m unittest discover -s tests` para testar duas execuções em uma pasta temporária e conferir a receita de todas as tabelas Gold.
 
 ## Estrutura do Projeto
 
